@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026학년도 학교평가 결과 공개 대시보드</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN for interactive responsive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#3730a3',
+              700: '#312e81',
+              800: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and print optimization */
+    html {
+      scroll-behavior: smooth;
+    }
+    .tab-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-break {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== 상단 헤더 ==================== -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            교직원 · 학생 · 학부모 공개용 · 로그인 없이 열람 가능
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            2026학년도 학교평가 결과 보고
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+            교원 · 직원 · 학부모 · 학생 4개 교육 주체의 평가 결과를 반영하여,
+            우리 학교의 성과와 2027학년도 개선 과제를 투명하게 공개합니다.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-3.5 text-center">
+            <div class="text-xs text-indigo-200 font-medium">4개 주체 종합 평균</div>
+            <div class="flex items-baseline justify-center gap-1.5 mt-0.5">
+              <span class="text-3xl font-extrabold text-white">4.62</span>
+              <span class="text-sm text-slate-300">/ 5.00</span>
+            </div>
+            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-400/30">
+              전 문항 매우우수
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.print()"
+            class="no-print inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+            인쇄 / PDF 저장
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 주체별 전환 네비게이션 ==================== -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print" aria-label="평가 주체 선택">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="nav-buttons" class="flex items-center gap-2 py-3 overflow-x-auto tab-scroll">
+        <!-- JS에서 버튼 동적 렌더링 -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== 메인 대시보드 콘텐츠 ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- 1. 전체 종합 뷰 -->
+    <section id="view-overall" class="space-y-8">
+
+      <!-- KPI 요약 카드 4개 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">전체 종합 평균</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">매우우수</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5">
+            <span class="text-3xl font-extrabold text-slate-900">4.62</span>
+            <span class="text-sm font-medium text-slate-400">/ 5.00점</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">4개 주체 대등 비중(1:1:1:1) 산출</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">총 참여 인원</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">4개 주체</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5">
+            <span class="text-3xl font-extrabold text-slate-900">1,223</span>
+            <span class="text-sm font-medium text-slate-400">명</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">교원 35 · 직원 14 · 학부모 112 · 학생 1,062</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">평균 긍정 응답률</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">4~5점 합산</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5">
+            <span class="text-3xl font-extrabold text-slate-900">94.1</span>
+            <span class="text-sm font-medium text-slate-400">%</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">보통(3점) 5.0% · 부정(1~2점) 0.9%</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">매우우수 달성 문항</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700">100% 달성</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5">
+            <span class="text-3xl font-extrabold text-slate-900">69</span>
+            <span class="text-sm font-medium text-slate-400">/ 69문항</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">전 문항 4.28~4.93점 구간 기록</p>
+        </div>
+      </div>
+
+      <!-- 주체별 바로가기 퀵 카드 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">주체별 평가 결과 한눈에 보기</h2>
+            <p class="text-xs sm:text-sm text-slate-500">아래 주체 카드를 클릭하면 해당 주체의 세부 문항별 분석 화면으로 이동합니다.</p>
+          </div>
+        </div>
+        <div id="overall-quick-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- JS에서 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 차트 영역 (2열 그리드) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 차트 1: 주체별 종합 평균 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-break">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">주체별 종합 평균 비교</h2>
+              <p class="text-xs text-slate-500 mt-0.5">5점 척도 기준 (점선: 전체 평균 4.62점)</p>
+            </div>
+            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">단위: 점</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chart-group-overall"></canvas>
+          </div>
+        </div>
+
+        <!-- 차트 2: 3대 영역별 주체 비교 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-break">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">3대 평가 영역별 주체 비교</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Ⅰ. 학교자치(4.57) · Ⅱ. 교육과정(4.61) · Ⅲ. 교육성과(4.64)</p>
+            </div>
+            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">영역별 평균</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="chart-domain-compare"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 전체 우수한 점 Top 3 & 전체 개선할 점 Top 3 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 우수한 점 Top 3 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-200 shadow-sm print-break">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg">✓</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">전체 우수한 점 TOP 3</h2>
+              <p class="text-xs text-slate-500">4개 주체 대등 반영 기준 최상위 성과 영역</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">1. 안전한 교육시설 및 보건·급식 인프라</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">4.70 / 4.69점</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                4개 주체 공통 문항 1·2위를 기록하며, 쾌적하고 안전한 시설 관리와 위생적·건강한 급식 및 보건 운영에 대해 전 구성원이 최고 수준의 신뢰를 보였습니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">2. 내실 있는 체험활동 및 미래역량 교육</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">4.61 ~ 4.68점</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                소규모테마형교육여행(4.68점)의 안전한 운영과 AI·과학심화(4.62점), 독서·인문(4.61점) 등 본교 특색 미래역량 프로그램이 높은 완성도를 입증했습니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">3. 수혜자 중심의 맞춤형 교육복지 지원</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">4.66점 (학생 4.82)</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                도움이 필요한 학생 대상의 복지·멘토링·기초학력 지원이 실제 수혜 학생 100% 긍정 평가를 얻으며 실질적 교육 성과를 창출했습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 개선할 점 Top 3 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm print-break">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-lg">!</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">전체 개선할 점 TOP 3</h2>
+              <p class="text-xs text-slate-500">주체 간 인식 격차 및 차년도 중점 보완 과제</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">1. 비전·인성·학교폭력 예방 학생 체감도 제고</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">격차 0.41~0.49점</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                교직원(4.66~4.79점) 대비 학생 체감도(4.30~4.33점)의 격차가 가장 크게 나타났습니다. 행사 실시 여부보다 학생이 일상에서 체감하는 참여형 프로그램으로 전환합니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">2. 교육과정·진로·기초학력 학부모 소통 강화</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">보통 10.7~17.9%</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                실제 운영 성과 대비 학부모의 ‘보통(3점)’ 응답 비율이 높습니다. 기초학력·교육과정·진로 지원 현황과 성과를 학부모에게 적시에 안내하는 소통을 강화합니다.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">3. 교원의 교육활동 전념을 위한 학교업무 경감</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">교원 4.34점</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                교원(4.34점, 긍정 77.1%)과 직원(4.71점) 간 0.37점의 체감 격차가 확인되었습니다. 불필요한 행정업무를 감축하고 합리적 업무 분장을 재정비합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 공통 주제별 주체 간 점수 비교표 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-break">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-slate-900">주요 공통 평가 항목 주체별 점수 비교</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">3개 이상 주체가 공통으로 응답한 핵심 항목의 주체별 평균 점수(동등 평균 높은 순)</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+                <th class="py-3 px-4 rounded-tl-xl">공통 평가 주제</th>
+                <th class="py-3 px-3 text-center">교원</th>
+                <th class="py-3 px-3 text-center">직원</th>
+                <th class="py-3 px-3 text-center">학부모</th>
+                <th class="py-3 px-3 text-center">학생</th>
+                <th class="py-3 px-4 text-center rounded-tr-xl bg-indigo-50/70 text-indigo-800">동등 평균</th>
+              </tr>
+            </thead>
+            <tbody id="common-topics-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- JS에서 동적 생성 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2027학년도 개선 추진계획 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-break">
+        <div class="mb-5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-1.5">2027학년도 환류 계획</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">학교 교육과정 및 운영 개선 추진계획</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">① 학생 체감형 예방·인성·비전 교육</h3>
+              <span class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">연중</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              학급 지킴이 내실화 및 학생회 주도 상호 존중 캠페인·또래 갈등 조정을 확대하고, ‘마음의 글과 책’·자치 활동과 건학 이념을 연계한 학생 주도 프로젝트를 운영합니다.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">② 교육과정·진로·기초학력 학부모 소통 고도화</h3>
+              <span class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">3월 · 9월 · 수시</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              학기 초 교육과정·기초학력 지원 체계 안내 자료를 정례 배포하고, 학부모 간담회 및 포럼에서 수렴된 의견의 반영 결과를 명시적으로 환류합니다.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">③ 교육활동 중심의 실질적 교원 업무 경감</h3>
+              <span class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">1~2월 정비</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              연초 교원 의견 수렴을 통해 중복 행정업무를 폐지하고 업무지원부·행정실 표준 매뉴얼을 정비하며, 교사 자율 주제 중심의 교원학습공동체를 활성화합니다.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">④ 핵심 강점(시설·급식·미래역량·복지) 확산</h3>
+              <span class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">연중</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              시설 안전 상시 점검과 위생·영양 급식 모니터링을 유지하고, 미래 아카데미(AI·과학), 독서·인문, 맞춤형 교육복지 프로그램의 안정적 예산을 확보·확대합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. 각 주체별 상세 뷰 (버튼 클릭 시 동적 렌더링) -->
+    <section id="view-stakeholder" class="hidden space-y-6">
+      <!-- 주체별 요약 배너 -->
+      <div id="stakeholder-header" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+        <!-- JS에서 채움 -->
+      </div>
+
+      <!-- 주체별 우수한 점 2개 & 개선할 점 2개 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-200 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold">✓</div>
+            <div>
+              <h3 id="sh-strength-title" class="text-base sm:text-lg font-bold text-slate-900">우수한 점 TOP 2</h3>
+              <p class="text-xs text-slate-500">해당 주체에서 가장 높은 평가를 받은 핵심 항목</p>
+            </div>
+          </div>
+          <div id="sh-strengths" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold">!</div>
+            <div>
+              <h3 id="sh-improve-title" class="text-base sm:text-lg font-bold text-slate-900">개선할 점 TOP 2</h3>
+              <p class="text-xs text-slate-500">상대적 보완 및 차년도 개선이 필요한 항목</p>
+            </div>
+          </div>
+          <div id="sh-improvements" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- 주체별 전체 문항 결과 시각화 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h3 id="sh-items-title" class="text-lg font-bold text-slate-900">문항별 상세 평가 결과</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">각 문항의 평균 점수(5점 만점) 및 긍정·보통·부정 응답 분포</p>
+          </div>
+
+          <!-- 영역 필터 & 정렬 컨트롤 -->
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <div id="domain-filters" class="inline-flex flex-wrap gap-1.5">
+              <button type="button" data-domain="all" class="domain-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer">전체 영역</button>
+              <button type="button" data-domain="Ⅰ" class="domain-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Ⅰ. 학교자치</button>
+              <button type="button" data-domain="Ⅱ" class="domain-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Ⅱ. 교육과정</button>
+              <button type="button" data-domain="Ⅲ" class="domain-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Ⅲ. 교육성과</button>
+            </div>
+            <select id="sort-select" aria-label="정렬 기준" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+              <option value="num">문항 번호순</option>
+              <option value="desc">점수 높은순</option>
+              <option value="asc">점수 낮은순</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 범례 -->
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>긍정(4~5점)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-300"></span>보통(3점)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-400"></span>부정(1~2점)</span>
+        </div>
+
+        <div id="sh-items-list" class="space-y-3">
+          <!-- JS에서 문항 카드 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 하단 푸터 (평가 기준 안내) ==================== -->
+  <footer class="mt-12 border-t border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm text-slate-500">
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2">학교평가 영역별 평균점수 결과(4단계 척도)</h4>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">매우 우수(4.0 이상)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold border border-blue-200">우수(3.0 이상~4.0 미만)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold border border-slate-200">보통(2.0 이상~3.0 미만)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold border border-rose-200">미흡(2.0 미만)</span>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2">통계 산출 원칙</h4>
+          <p class="leading-relaxed">
+            교원·직원·학부모·학생 4개 주체는 응답자 수의 차이와 무관하게 대등한 비중(1:1:1:1)으로 반영하였으며,
+            학생 설문 중 기초학력(14명) 및 교육복지(22명) 문항은 실제 수혜 대상자 조사 결과로서 타 문항과 동등하게 산출하였습니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 데이터 및 인터랙션 스크립트 ==================== -->
+  <script>
+    // 1. 학교평가 전체 데이터 정의 (CSV 통계 분석 기반 정확 수치)
+    const STAKEHOLDERS = {
+      teacher: {
+        id: 'teacher',
+        name: '교원',
+        badgeColor: 'bg-indigo-100 text-indigo-700',
+        accentHex: '#4f46e5',
+        respondents: '35명',
+        itemCount: 24,
+        mean: 4.71,
+        pos: 96.4,
+        neu: 2.9,
+        neg: 0.7,
+        domains: { 'Ⅰ': 4.66, 'Ⅱ': 4.67, 'Ⅲ': 4.74 },
+        strengths: [
+          {
+            title: '평가의 공정성 및 객관성 확보',
+            score: '4.86점 (긍정 100%)',
+            desc: '학업성적관리위원회 운영, 평가 계획 사전 공개, 이의신청 기간 운영 등 공정하고 투명한 평가 시스템이 안정적으로 정착되어 있습니다.'
+          },
+          {
+            title: '공정한 입학전형·홍보 및 학부모 참여 활성화',
+            score: '4.86점 / 4.83점',
+            desc: '투명한 신입생 전형 및 홍보(4.86점)와 학부모 포럼·간담회·수업 공개 등 다양한 학부모 참여 기회 제공(4.83점, 긍정 100%)이 최상위권입니다.'
+          }
+        ],
+        improvements: [
+          {
+            title: '교육활동 중심의 학교업무 경감',
+            score: '4.34점 (긍정 77.1%, 부정 8.6%)',
+            desc: '교원 전 문항 중 가장 낮은 점수입니다. 수업과 학생 지도에 더욱 전념할 수 있도록 불필요한 행정업무 감축과 합리적 업무 분장 재점검이 필요합니다.'
+          },
+          {
+            title: '교원학습공동체 운영 활성화',
+            score: '4.54점 (부정 5.7%)',
+            desc: '형식적 운영을 지양하고, 교사의 실질적 수업·연구 수요를 반영한 자율적이고 내실 있는 학습공동체 운영으로 보완할 필요가 있습니다.'
+          }
+        ],
+        items: [
+          { num: 1, domain: 'Ⅰ', title: '학교 비전 공유 및 실현', mean: 4.66, pos: 94.3, neu: 5.7, neg: 0.0 },
+          { num: 2, domain: 'Ⅰ', title: '교육활동 중심의 학교업무 경감', mean: 4.34, pos: 77.1, neu: 14.3, neg: 8.6 },
+          { num: 3, domain: 'Ⅰ', title: '학부모의 학교교육 참여 활성화', mean: 4.83, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 4, domain: 'Ⅰ', title: '행정업무의 효율성 제고', mean: 4.74, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 5, domain: 'Ⅰ', title: '예산 편성･운영의 투명성 제고', mean: 4.74, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 6, domain: 'Ⅱ', title: '학사운영 및 교육과정 내실화', mean: 4.60, pos: 94.3, neu: 5.7, neg: 0.0 },
+          { num: 7, domain: 'Ⅱ', title: '학생 맞춤형 진로교육 활성화', mean: 4.69, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 8, domain: 'Ⅱ', title: '수업혁신 및 수업 나눔 문화 확산', mean: 4.69, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 9, domain: 'Ⅱ', title: '평가의 공정성 제고', mean: 4.86, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 10, domain: 'Ⅱ', title: '교원학습공동체 운영 활성화', mean: 4.54, pos: 91.4, neu: 2.9, neg: 5.7 },
+          { num: 11, domain: 'Ⅱ', title: '교원의 역량 강화 지원', mean: 4.66, pos: 97.1, neu: 0.0, neg: 2.9 },
+          { num: 12, domain: 'Ⅲ', title: '기초학력 책임지도 강화', mean: 4.63, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 13, domain: 'Ⅲ', title: '안정적인 교육복지 지원', mean: 4.66, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 14, domain: 'Ⅲ', title: '독서･토론･인문교육 활성화', mean: 4.80, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 15, domain: 'Ⅲ', title: '미래인재 육성을 위한 과학･수학･정보 교육 강화', mean: 4.80, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 16, domain: 'Ⅲ', title: '수련활동 및 소규모테마형교육여행 운영 내실화', mean: 4.83, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 17, domain: 'Ⅲ', title: '학생자치를 통한 민주시민교육 활성화', mean: 4.77, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 18, domain: 'Ⅲ', title: '인성교육 내실화', mean: 4.74, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 19, domain: 'Ⅲ', title: '학교폭력 및 성폭력 예방 활동', mean: 4.69, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 20, domain: 'Ⅲ', title: '편리하고 안전한 정보 환경 조성', mean: 4.71, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 21, domain: 'Ⅲ', title: '교육시설 안전 강화', mean: 4.74, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 22, domain: 'Ⅲ', title: '학교 보건 관리 및 건강한 급식 제공', mean: 4.83, pos: 97.1, neu: 2.9, neg: 0.0 },
+          { num: 23, domain: 'Ⅲ', title: '건학 이념 및 설립 취지에 맞는 학교 발전 노력', mean: 4.57, pos: 88.6, neu: 11.4, neg: 0.0 },
+          { num: 24, domain: 'Ⅲ', title: '공정성과 객관성 있는 입학전형 및 홍보', mean: 4.86, pos: 97.1, neu: 2.9, neg: 0.0 }
+        ]
+      },
+
+      staff: {
+        id: 'staff',
+        name: '직원',
+        badgeColor: 'bg-teal-100 text-teal-700',
+        accentHex: '#0d9488',
+        respondents: '14명',
+        itemCount: 13,
+        mean: 4.81,
+        pos: 100.0,
+        neu: 0.0,
+        neg: 0.0,
+        domains: { 'Ⅰ': 4.79, 'Ⅱ': 4.93, 'Ⅲ': 4.81 },
+        strengths: [
+          {
+            title: '투명한 예산·입학·체험학습 행정 지원',
+            score: '각 4.93점 (긍정 100%)',
+            desc: '예산 편성·운영의 투명성, 입학전형 및 홍보 행정 지원, 소규모테마형교육여행 계약·안전 관리 지원 모두 최고 수준의 역량을 입증했습니다.'
+          },
+          {
+            title: '교직원 역량 강화 지원',
+            score: '4.93점 (긍정 100%)',
+            desc: '전문성 신장을 위한 연수 및 워크숍 지원 체계에 대한 직원들의 만족도가 매우 높게 나타났습니다.'
+          }
+        ],
+        improvements: [
+          {
+            title: '교원 업무 경감 지원 및 행정업무 효율성 고도화',
+            score: '각 4.71점 (전 문항 긍정 100%)',
+            desc: '직원 자체 평가는 매우 높으나 교원의 업무 경감 체감도(4.34점)와 연계하여 교원-직원 간 협업 절차 간소화 및 지원 접점을 정교화할 필요가 있습니다.'
+          },
+          {
+            title: '안정적인 교육복지 행정 지원의 지속적 확대',
+            score: '4.71점 (긍정 100%)',
+            desc: '교육비 지원 및 긴급 장학금 등 도움이 필요한 학생을 선제적으로 발굴·지원하는 행정 체계를 더욱 촘촘히 유지·보완해야 합니다.'
+          }
+        ],
+        items: [
+          { num: 1, domain: 'Ⅰ', title: '학교 비전 공유 및 실현', mean: 4.79, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 2, domain: 'Ⅰ', title: '교육활동 중심의 학교업무 경감', mean: 4.71, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 3, domain: 'Ⅰ', title: '행정업무의 효율성 제고', mean: 4.71, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 4, domain: 'Ⅰ', title: '예산 편성･운영의 투명성 제고', mean: 4.93, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 5, domain: 'Ⅱ', title: '교원의 역량 강화 지원', mean: 4.93, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 6, domain: 'Ⅲ', title: '안정적인 교육복지 지원', mean: 4.71, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 7, domain: 'Ⅲ', title: '수련활동 및 소규모테마형교육여행 운영 내실화', mean: 4.93, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 8, domain: 'Ⅲ', title: '학교폭력 및 성폭력 예방 활동 강화', mean: 4.79, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 9, domain: 'Ⅲ', title: '편리하고 안전한 정보 환경 조성', mean: 4.79, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 10, domain: 'Ⅲ', title: '교육시설 안전 강화', mean: 4.79, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 11, domain: 'Ⅲ', title: '학교 보건 관리 및 건강한 급식 제공', mean: 4.79, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 12, domain: 'Ⅲ', title: '건학 이념 및 설립 취지에 맞는 학교 발전 노력', mean: 4.79, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 13, domain: 'Ⅲ', title: '공정성과 객관성 있는 입학전형 및 홍보', mean: 4.93, pos: 100.0, neu: 0.0, neg: 0.0 }
+        ]
+      },
+
+      parent: {
+        id: 'parent',
+        name: '학부모',
+        badgeColor: 'bg-sky-100 text-sky-700',
+        accentHex: '#0284c7',
+        respondents: '112명',
+        itemCount: 17,
+        mean: 4.48,
+        pos: 90.5,
+        neu: 8.7,
+        neg: 0.8,
+        domains: { 'Ⅰ': 4.51, 'Ⅱ': 4.38, 'Ⅲ': 4.50 },
+        strengths: [
+          {
+            title: '교육시설 안전 강화 및 쾌적한 환경 조성',
+            score: '4.70점 (긍정 99.1%)',
+            desc: '시설의 안전한 관리, 지속적인 개보수, 청결한 교육환경 유지에 대한 학부모 신뢰도가 전 문항 중 가장 높았습니다.'
+          },
+          {
+            title: '학부모의 학교교육 참여 활성화 및 위생적 급식 운영',
+            score: '4.59점 / 4.56점',
+            desc: '학부모 포럼·간담회·수업 공개 등 다양한 소통 창구(4.59점)와 위생적이고 영양 균형이 잡힌 급식(4.56점)에 높은 만족을 보였습니다.'
+          }
+        ],
+        improvements: [
+          {
+            title: '기초학력 책임지도에 대한 학부모 안내 및 체감도 제고',
+            score: '4.28점 (보통 17.9%)',
+            desc: '실제 수혜 학생의 만족도(4.57점)는 높으나 일반 학부모의 ‘보통(3점)’ 비율이 높습니다. 프로그램 운영 내용과 성과의 적극적 안내가 필요합니다.'
+          },
+          {
+            title: '학사운영·교육과정 내실화 및 맞춤형 진로교육 강화',
+            score: '4.36점 / 4.38점',
+            desc: '교육과정 운영 과정의 학부모 의견 수렴 환류(피드백)를 강화하고, 개별 자녀 맞춤형 진로·진학 정보 제공을 보완할 필요가 있습니다.'
+          }
+        ],
+        items: [
+          { num: 1, domain: 'Ⅰ', title: '학교 비전 공유 및 실현', mean: 4.44, pos: 91.1, neu: 8.0, neg: 0.9 },
+          { num: 2, domain: 'Ⅰ', title: '학부모의 학교교육 참여 활성화', mean: 4.59, pos: 93.8, neu: 6.3, neg: 0.0 },
+          { num: 3, domain: 'Ⅱ', title: '학사운영 및 교육과정 내실화', mean: 4.36, pos: 83.9, neu: 13.4, neg: 2.7 },
+          { num: 4, domain: 'Ⅱ', title: '학생 맞춤형 진로교육 활성화', mean: 4.38, pos: 86.6, neu: 10.7, neg: 2.7 },
+          { num: 5, domain: 'Ⅱ', title: '평가의 공정성 제고', mean: 4.40, pos: 86.6, neu: 11.6, neg: 1.8 },
+          { num: 6, domain: 'Ⅲ', title: '기초학력 책임지도 강화', mean: 4.28, pos: 81.3, neu: 17.9, neg: 0.9 },
+          { num: 7, domain: 'Ⅲ', title: '안정적인 교육복지 지원', mean: 4.43, pos: 89.3, neu: 10.7, neg: 0.0 },
+          { num: 8, domain: 'Ⅲ', title: '독서･토론･인문교육 활성화', mean: 4.54, pos: 92.0, neu: 8.0, neg: 0.0 },
+          { num: 9, domain: 'Ⅲ', title: '미래인재 육성을 위한 과학･수학･정보 교육 강화', mean: 4.54, pos: 92.9, neu: 7.1, neg: 0.0 },
+          { num: 10, domain: 'Ⅲ', title: '수련활동 및 소규모테마형교육여행 운영 내실화', mean: 4.52, pos: 91.1, neu: 8.0, neg: 0.9 },
+          { num: 11, domain: 'Ⅲ', title: '학생자치를 통한 민주시민교육 활성화', mean: 4.51, pos: 92.0, neu: 7.1, neg: 0.9 },
+          { num: 12, domain: 'Ⅲ', title: '인성교육 내실화', mean: 4.46, pos: 89.3, neu: 10.7, neg: 0.0 },
+          { num: 13, domain: 'Ⅲ', title: '학교폭력 및 성폭력 예방 활동', mean: 4.46, pos: 91.1, neu: 7.1, neg: 1.8 },
+          { num: 14, domain: 'Ⅲ', title: '교육시설 안전 강화', mean: 4.70, pos: 99.1, neu: 0.9, neg: 0.0 },
+          { num: 15, domain: 'Ⅲ', title: '체계적인 학교 보건 관리 및 건강 증진', mean: 4.51, pos: 93.8, neu: 6.3, neg: 0.0 },
+          { num: 16, domain: 'Ⅲ', title: '위생적이고 안전한 학교 급식 운영', mean: 4.56, pos: 94.6, neu: 5.4, neg: 0.0 },
+          { num: 17, domain: 'Ⅲ', title: '건학 이념 및 설립 취지에 맞는 학교 발전 노력', mean: 4.53, pos: 91.1, neu: 8.0, neg: 0.9 }
+        ]
+      },
+
+      student: {
+        id: 'student',
+        name: '학생',
+        badgeColor: 'bg-violet-100 text-violet-700',
+        accentHex: '#7c3aed',
+        respondents: '1,062명',
+        itemCount: 15,
+        mean: 4.47,
+        pos: 89.4,
+        neu: 8.4,
+        neg: 2.2,
+        domains: { 'Ⅰ': 4.30, 'Ⅱ': 4.47, 'Ⅲ': 4.49 },
+        strengths: [
+          {
+            title: '수혜 대상 맞춤형 교육복지 및 기초학력 지원',
+            score: '4.82점 / 4.57점 (긍정 100%)',
+            desc: '실제 대상 학생을 조사한 교육복지(4.82점)와 기초학력 책임지도(4.57점)에서 전원 긍정 응답을 기록하며 높은 정책 실효성을 입증했습니다.'
+          },
+          {
+            title: '학교 보건 관리 및 건강한 급식 제공',
+            score: '4.63점 (긍정 93.7%)',
+            desc: '전체 학생 대상 문항 중 최고점으로, 보건실 운영과 위생적이고 건강한 급식에 대한 학생들의 일상적 만족도가 매우 높습니다.'
+          }
+        ],
+        improvements: [
+          {
+            title: '학교폭력 및 성폭력 예방 활동의 실효성 제고',
+            score: '4.30점 (보통 14.7%, 부정 3.6%)',
+            desc: '학생 전 문항 중 최저점입니다. 정기 예방 교육을 넘어 일상에서 체감할 수 있는 존중·배려 문화와 참여형 예방 활동으로 보완해야 합니다.'
+          },
+          {
+            title: '학교 비전 공유·실현 및 인성교육 내실화',
+            score: '4.30점 / 4.33점',
+            desc: '학교 교육 목표에 대한 학생 공감대(4.30점)와 인성교육 체감도(4.33점)를 높이기 위해 학생 자치 및 교과·비교과 연계 내면화 방안이 필요합니다.'
+          }
+        ],
+        items: [
+          { num: 1, domain: 'Ⅰ', title: '학교 비전 공유 및 실현', mean: 4.30, pos: 83.8, neu: 12.8, neg: 3.4 },
+          { num: 2, domain: 'Ⅱ', title: '학사운영 및 교육과정 내실화', mean: 4.52, pos: 92.4, neu: 5.8, neg: 1.8 },
+          { num: 3, domain: 'Ⅱ', title: '학생 맞춤형 진로교육 활성화', mean: 4.43, pos: 87.0, neu: 11.1, neg: 1.9 },
+          { num: 4, domain: 'Ⅱ', title: '평가의 공정성 제고', mean: 4.47, pos: 88.7, neu: 8.7, neg: 2.6 },
+          { num: 5, domain: 'Ⅲ', title: '기초학력 책임지도 강화 (수혜 대상 14명)', mean: 4.57, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 6, domain: 'Ⅲ', title: '안정적인 교육복지 지원 (수혜 대상 22명)', mean: 4.82, pos: 100.0, neu: 0.0, neg: 0.0 },
+          { num: 7, domain: 'Ⅲ', title: '독서･토론･인문교육 활성화', mean: 4.48, pos: 89.8, neu: 8.7, neg: 1.5 },
+          { num: 8, domain: 'Ⅲ', title: '미래인재 육성을 위한 과학･수학･정보 교육 강화', mean: 4.51, pos: 91.4, neu: 7.0, neg: 1.6 },
+          { num: 9, domain: 'Ⅲ', title: '수련활동 및 소규모테마형교육여행 운영 내실화', mean: 4.44, pos: 88.3, neu: 8.4, neg: 3.3 },
+          { num: 10, domain: 'Ⅲ', title: '학생자치를 통한 민주시민교육 활성화', mean: 4.38, pos: 85.2, neu: 11.6, neg: 3.2 },
+          { num: 11, domain: 'Ⅲ', title: '인성교육 내실화', mean: 4.33, pos: 83.4, neu: 13.6, neg: 3.0 },
+          { num: 12, domain: 'Ⅲ', title: '학교폭력 및 성폭력 예방 활동', mean: 4.30, pos: 81.7, neu: 14.7, neg: 3.6 },
+          { num: 13, domain: 'Ⅲ', title: '교육시설 안전 강화', mean: 4.52, pos: 90.5, neu: 7.7, neg: 1.8 },
+          { num: 14, domain: 'Ⅲ', title: '학교 보건 관리 및 건강한 급식 제공', mean: 4.63, pos: 93.7, neu: 5.6, neg: 0.8 },
+          { num: 15, domain: 'Ⅲ', title: '건학 이념 및 설립 취지에 맞는 학교 발전 노력', mean: 4.38, pos: 84.9, neu: 10.1, neg: 5.0 }
+        ]
+      }
+    };
+
+    // 3개 이상 주체 공통 응답 항목 데이터
+    const COMMON_TOPICS = [
+      { topic: '학교 보건 관리 및 건강한 급식', teacher: 4.83, staff: 4.79, parent: 4.54, student: 4.63, avg: 4.70 },
+      { topic: '교육시설 안전 강화', teacher: 4.74, staff: 4.79, parent: 4.70, student: 4.52, avg: 4.69 },
+      { topic: '수련활동 및 소규모테마형교육여행', teacher: 4.83, staff: 4.93, parent: 4.52, student: 4.44, avg: 4.68 },
+      { topic: '안정적인 교육복지 지원', teacher: 4.66, staff: 4.71, parent: 4.43, student: 4.82, avg: 4.66 },
+      { topic: '과학･수학･정보 교육 강화', teacher: 4.80, staff: null, parent: 4.54, student: 4.51, avg: 4.62 },
+      { topic: '독서･토론･인문교육 활성화', teacher: 4.80, staff: null, parent: 4.54, student: 4.48, avg: 4.61 },
+      { topic: '평가의 공정성 제고', teacher: 4.86, staff: null, parent: 4.40, student: 4.47, avg: 4.58 },
+      { topic: '건학 이념 및 학교 발전 노력', teacher: 4.57, staff: 4.79, parent: 4.53, student: 4.38, avg: 4.57 },
+      { topic: '학교폭력 및 성폭력 예방 활동', teacher: 4.69, staff: 4.79, parent: 4.46, student: 4.30, avg: 4.56 },
+      { topic: '학생자치를 통한 민주시민교육', teacher: 4.77, staff: null, parent: 4.51, student: 4.38, avg: 4.56 },
+      { topic: '학교 비전 공유 및 실현', teacher: 4.66, staff: 4.79, parent: 4.44, student: 4.30, avg: 4.55 },
+      { topic: '인성교육 내실화', teacher: 4.74, staff: null, parent: 4.46, student: 4.33, avg: 4.51 },
+      { topic: '학생 맞춤형 진로교육 활성화', teacher: 4.69, staff: null, parent: 4.38, student: 4.43, avg: 4.50 },
+      { topic: '학사운영 및 교육과정 내실화', teacher: 4.60, staff: null, parent: 4.36, student: 4.52, avg: 4.49 },
+      { topic: '기초학력 책임지도 강화', teacher: 4.63, staff: null, parent: 4.28, student: 4.57, avg: 4.49 }
+    ];
+
+    // 상태 관리
+    let activeView = 'overall'; // 'overall' | 'teacher' | 'staff' | 'parent' | 'student'
+    let activeDomainFilter = 'all';
+    let activeSort = 'num';
+    let chartOverall = null;
+    let chartDomain = null;
+
+    // 2. 네비게이션 버튼 렌더링
+    function renderNavButtons() {
+      const container = document.getElementById('nav-buttons');
+      const tabs = [
+        { id: 'overall', label: '전체 종합', sub: '4.62점' },
+        { id: 'teacher', label: '교원', sub: '35명 · 4.71' },
+        { id: 'staff', label: '직원', sub: '14명 · 4.81' },
+        { id: 'parent', label: '학부모', sub: '112명 · 4.48' },
+        { id: 'student', label: '학생', sub: '1,062명 · 4.47' }
+      ];
+
+      container.innerHTML = tabs.map(t => {
+        const isActive = activeView === t.id;
+        return `
+          <button
+            type="button"
+            onclick="switchView('${t.id}')"
+            class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${
+              isActive
+                ? 'bg-indigo-700 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+            }"
+          >
+            <span>${t.label}</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full ${
+              isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'
+            }">${t.sub}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 3. 전체 종합 화면 내 주체별 퀵 카드 렌더링
+    function renderQuickCards() {
+      const container = document.getElementById('overall-quick-cards');
+      const order = ['teacher', 'staff', 'parent', 'student'];
+      container.innerHTML = order.map(key => {
+        const s = STAKEHOLDERS[key];
+        return `
+          <button
+            type="button"
+            onclick="switchView('${s.id}')"
+            class="group text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-md bg-slate-50/60 hover:bg-white transition cursor-pointer"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${s.badgeColor}">${s.name}</span>
+              <span class="text-xs text-slate-400 group-hover:text-indigo-600 font-semibold transition">상세보기 →</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-2xl font-extrabold text-slate-900">${s.mean.toFixed(2)}</span>
+              <span class="text-xs text-slate-400">점 (${s.itemCount}문항)</span>
+            </div>
+            <div class="mt-2.5 w-full h-2 rounded-full bg-slate-200 overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width: ${s.pos}%"></div>
+              <div class="bg-slate-300 h-full" style="width: ${s.neu}%"></div>
+              <div class="bg-rose-400 h-full" style="width: ${s.neg}%"></div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+              <span>응답 ${s.respondents}</span>
+              <span class="font-semibold text-emerald-700">긍정 ${s.pos.toFixed(1)}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 4. 공통 주제 비교 테이블 렌더링
+    function renderCommonTable() {
+      const tbody = document.getElementById('common-topics-tbody');
+      const fmt = (v) => {
+        if (v === null || v === undefined) return '<span class="text-slate-300">-</span>';
+        let color = 'text-slate-700';
+        if (v >= 4.75) color = 'text-emerald-700 font-bold';
+        else if (v <= 4.35) color = 'text-amber-700 font-semibold';
+        return `<span class="${color}">${v.toFixed(2)}</span>`;
+      };
+
+      tbody.innerHTML = COMMON_TOPICS.map(row => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-medium text-slate-800">${row.topic}</td>
+          <td class="py-3 px-3 text-center">${fmt(row.teacher)}</td>
+          <td class="py-3 px-3 text-center">${fmt(row.staff)}</td>
+          <td class="py-3 px-3 text-center">${fmt(row.parent)}</td>
+          <td class="py-3 px-3 text-center">${fmt(row.student)}</td>
+          <td class="py-3 px-4 text-center font-extrabold text-indigo-800 bg-indigo-50/40">${row.avg.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 5. Chart.js 차트 초기화 (전체 종합 뷰)
+    function initCharts() {
+      try {
+        // 차트 1: 주체별 종합 평균
+        const ctx1 = document.getElementById('chart-group-overall').getContext('2d');
+        if (chartOverall) chartOverall.destroy();
+        chartOverall = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['직원 (14명)', '교원 (35명)', '학부모 (112명)', '학생 (1,062명)'],
+            datasets: [
+              {
+                label: '종합 평균 (점)',
+                data: [4.81, 4.71, 4.48, 4.47],
+                backgroundColor: ['#0d9488', '#4f46e5', '#0284c7', '#7c3aed'],
+                borderRadius: 10,
+                barPercentage: 0.55
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) {
+                const idx = elements[0].index;
+                const map = ['staff', 'teacher', 'parent', 'student'];
+                switchView(map[idx]);
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` 평균 ${ctx.parsed.y.toFixed(2)}점 (매우우수)`
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 3.8,
+                max: 5.0,
+                ticks: { stepSize: 0.2, font: { family: 'Noto Sans KR' } },
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Noto Sans KR', weight: '600' } }
+              }
+            }
+          }
+        });
+
+        // 차트 2: 3대 영역별 주체 비교
+        const ctx2 = document.getElementById('chart-domain-compare').getContext('2d');
+        if (chartDomain) chartDomain.destroy();
+        chartDomain = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['Ⅰ. 학교자치문화', 'Ⅱ. 교육과정·교수학습', 'Ⅲ. 교육활동·성과'],
+            datasets: [
+              { label: '교원', data: [4.66, 4.67, 4.74], backgroundColor: '#4f46e5', borderRadius: 6 },
+              { label: '직원', data: [4.79, 4.93, 4.81], backgroundColor: '#0d9488', borderRadius: 6 },
+              { label: '학부모', data: [4.51, 4.38, 4.50], backgroundColor: '#0284c7', borderRadius: 6 },
+              { label: '학생', data: [4.30, 4.47, 4.49], backgroundColor: '#7c3aed', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, usePointStyle: true, font: { family: 'Noto Sans KR', size: 12 } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}점`
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 3.8,
+                max: 5.0,
+                ticks: { stepSize: 0.2, font: { family: 'Noto Sans KR' } },
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Noto Sans KR', weight: '600' } }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Chart rendering error:', err);
+      }
+    }
+
+    // 6. 주체별 상세 화면 렌더링
+    function renderStakeholderView(key) {
+      const s = STAKEHOLDERS[key];
+      if (!s) return;
+
+      // 상단 요약 배너
+      const headerEl = document.getElementById('stakeholder-header');
+      headerEl.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${s.badgeColor}">${s.name} 평가 결과</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">전 문항 매우우수</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              ${s.name} 종합 평균 <span class="text-indigo-700">${s.mean.toFixed(2)}점</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              참여 인원 ${s.respondents} · 총 ${s.itemCount}개 문항 ·
+              영역별 평균: Ⅰ.자치(${s.domains['Ⅰ'].toFixed(2)}) / Ⅱ.교육과정(${s.domains['Ⅱ'].toFixed(2)}) / Ⅲ.교육성과(${s.domains['Ⅲ'].toFixed(2)})
+            </p>
+          </div>
+
+          <div class="w-full lg:w-80 bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span class="text-emerald-700">긍정(4~5점) ${s.pos.toFixed(1)}%</span>
+              <span class="text-slate-500">보통 ${s.neu.toFixed(1)}%</span>
+              <span class="text-rose-600">부정 ${s.neg.toFixed(1)}%</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden flex">
+              <div class="bg-emerald-500 h-full transition-all" style="width: ${s.pos}%"></div>
+              <div class="bg-slate-300 h-full transition-all" style="width: ${s.neu}%"></div>
+              <div class="bg-rose-400 h-full transition-all" style="width: ${s.neg}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 우수한 점 2개
+      document.getElementById('sh-strength-title').textContent = `${s.name} 평가 우수한 점 TOP 2`;
+      document.getElementById('sh-strengths').innerHTML = s.strengths.map((st, idx) => `
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-slate-900 text-sm">${idx + 1}. ${st.title}</span>
+            <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">${st.score}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${st.desc}</p>
+        </div>
+      `).join('');
+
+      // 개선할 점 2개
+      document.getElementById('sh-improve-title').textContent = `${s.name} 평가 개선할 점 TOP 2`;
+      document.getElementById('sh-improvements').innerHTML = s.improvements.map((im, idx) => `
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-slate-900 text-sm">${idx + 1}. ${im.title}</span>
+            <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">${im.score}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${im.desc}</p>
+        </div>
+      `).join('');
+
+      // 문항 리스트 렌더링
+      document.getElementById('sh-items-title').textContent = `${s.name} 문항별 상세 평가 결과 (${s.itemCount}문항)`;
+      renderStakeholderItems(key);
+    }
+
+    // 7. 주체별 문항 카드 렌더링 (필터 및 정렬 반영)
+    function renderStakeholderItems(key) {
+      const s = STAKEHOLDERS[key];
+      const listEl = document.getElementById('sh-items-list');
+
+      let filtered = s.items.filter(item => activeDomainFilter === 'all' || item.domain === activeDomainFilter);
+      if (activeSort === 'desc') {
+        filtered = [...filtered].sort((a, b) => b.mean - a.mean || a.num - b.num);
+      } else if (activeSort === 'asc') {
+        filtered = [...filtered].sort((a, b) => a.mean - b.mean || a.num - b.num);
+      } else {
+        filtered = [...filtered].sort((a, b) => a.num - b.num);
+      }
+
+      const domainLabels = {
+        'Ⅰ': 'Ⅰ. 학교자치',
+        'Ⅱ': 'Ⅱ. 교육과정',
+        'Ⅲ': 'Ⅲ. 교육성과'
+      };
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">해당 영역의 설문 문항이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const scoreWidth = Math.min(100, Math.max(0, (item.mean / 5) * 100));
+        const isHigh = item.mean >= 4.75;
+        const isRelLow = item.mean <= 4.35;
+        const scoreBadge = isHigh
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : isRelLow
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-indigo-50 text-indigo-800 border-indigo-200';
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200/80 hover:border-indigo-300 bg-slate-50/40 hover:bg-white transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-start sm:items-center gap-2">
+                <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-bold">${item.num}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-semibold">${domainLabels[item.domain]}</span>
+                <h4 class="font-bold text-slate-900 text-sm">${item.title}</h4>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-auto">
+                <span class="px-2.5 py-0.5 rounded-lg border text-xs font-extrabold ${scoreBadge}">${item.mean.toFixed(2)}점</span>
+                <span class="text-[11px] font-semibold text-emerald-700">매우우수</span>
+              </div>
+            </div>
+
+            <!-- 응답 분포 스택 바 -->
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width: ${item.pos}%" title="긍정(4~5점): ${item.pos}%"></div>
+              <div class="bg-slate-300 h-full" style="width: ${item.neu}%" title="보통(3점): ${item.neu}%"></div>
+              <div class="bg-rose-400 h-full" style="width: ${item.neg}%" title="부정(1~2점): ${item.neg}%"></div>
+            </div>
+
+            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>긍정(4~5점) <strong class="text-slate-700">${item.pos.toFixed(1)}%</strong></span>
+              <div class="flex items-center gap-3">
+                <span>보통(3점) ${item.neu.toFixed(1)}%</span>
+                <span>부정(1~2점) ${item.neg.toFixed(1)}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 8. 뷰 전환 함수
+    function switchView(viewId) {
+      activeView = viewId;
+      activeDomainFilter = 'all';
+      activeSort = 'num';
+
+      // 필터 버튼 스타일 초기화
+      document.querySelectorAll('.domain-btn').forEach(btn => {
+        const isAll = btn.dataset.domain === 'all';
+        btn.className = `domain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          isAll ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+      });
+      document.getElementById('sort-select').value = 'num';
+
+      renderNavButtons();
+
+      const overallEl = document.getElementById('view-overall');
+      const stakeholderEl = document.getElementById('view-stakeholder');
+
+      if (viewId === 'overall') {
+        overallEl.classList.remove('hidden');
+        stakeholderEl.classList.add('hidden');
+        initCharts();
+      } else {
+        overallEl.classList.add('hidden');
+        stakeholderEl.classList.remove('hidden');
+        renderStakeholderView(viewId);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 9. 필터 및 정렬 이벤트 바인딩
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavButtons();
+      renderQuickCards();
+      renderCommonTable();
+      initCharts();
+
+      // 영역 필터 버튼 클릭
+      document.querySelectorAll('.domain-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDomainFilter = btn.dataset.domain;
+          document.querySelectorAll('.domain-btn').forEach(b => {
+            const active = b.dataset.domain === activeDomainFilter;
+            b.className = `domain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`;
+          });
+          if (activeView !== 'overall') {
+            renderStakeholderItems(activeView);
+          }
+        });
+      });
+
+      // 정렬 선택 변경
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        activeSort = e.target.value;
+        if (activeView !== 'overall') {
+          renderStakeholderItems(activeView);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
